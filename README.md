@@ -1,5 +1,7 @@
 # Student Task Management System
 
+[Live Demo](https://project-1a4b6.vercel.app/login)
+
 A full-stack student planner built by a three-person team. The app uses React (Vite), Node.js, Express, and MySQL.
 
 The Student Task Management System is a full-stack web app built by a three-person team over four Agile sprints. It gives students one place to organize assignments by course, track deadlines and priorities, log sleep, and monitor progress toward daily and weekly study targets.
