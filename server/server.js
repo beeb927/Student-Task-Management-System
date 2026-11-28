@@ -62,4 +62,8 @@ async function startServer() {
   }
 }
 
-startServer();
+if (require.main === module && process.env.VERCEL !== "1") {
+  void startServer();
+}
+
+module.exports = app;
