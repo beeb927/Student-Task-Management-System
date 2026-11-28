@@ -1,4 +1,5 @@
 const taskModel = require("../models/taskModel");
+const { cleanupDetachedAfterWrite } = require("../models/imageModel");
 const { findCourse } = require("../models/courseModel");
 const { PRIORITIES, STATUSES, toMysqlDateTime } = require("../utils/validate");
 
@@ -142,6 +143,7 @@ async function removeTask(req, res) {
   try {
     const deleted = await taskModel.deleteTask(req.user.id, req.params.id);
     if (!deleted) return res.status(404).json({ message: "Task not found." });
+    await cleanupDetachedAfterWrite();
     res.json({ message: "Task deleted." });
   } catch (error) {
     console.error("Delete task error:", error);
@@ -153,6 +155,7 @@ async function removeTask(req, res) {
 async function clearCompleted(req, res) {
   try {
     const deleted = await taskModel.clearCompletedTasks(req.user.id);
+    if (deleted) await cleanupDetachedAfterWrite();
     res.json({ message: `Cleared ${deleted} completed task(s).`, deleted });
   } catch (error) {
     console.error("Clear completed error:", error);

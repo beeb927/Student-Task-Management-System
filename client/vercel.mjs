@@ -7,7 +7,7 @@ if (!apiUrl || apiUrl.protocol !== "https:" || apiUrl.href !== `${apiUrl.origin}
 
 export const config = {
   framework: "vite",
-  buildCommand: "VITE_API_URL=/api npm run build",
+  buildCommand: "VITE_API_URL=/api VITE_IMAGE_MAX_MIB=4 npm run build",
   rewrites: [
     { source: "/api/:path*", destination: `${apiUrl.origin}/api/:path*` },
     { source: "/(.*)", destination: "/index.html" },

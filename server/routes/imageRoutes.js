@@ -7,7 +7,8 @@ const storage = require("../utils/imageStorage");
 const images = require("../models/imageModel");
 
 const router = express.Router({ mergeParams: true });
-const maxBytes = 5 * 1024 * 1024;
+const maxMiB = process.env.VERCEL === "1" ? 4 : 5;
+const maxBytes = maxMiB * 1024 * 1024;
 const formats = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 const parseImage = express.raw({ type: "application/octet-stream", limit: maxBytes, inflate: false });
 
@@ -46,7 +47,7 @@ router.put("/", async (req, res, next) => {
     if (!await images.lookup(req.user.id, req.params.id)) return res.status(404).json({ message: "Task not found." });
   } catch (error) { return next(error); }
   parseImage(req, res, (error) => {
-    if (error?.status === 413) return res.status(413).json({ message: "This image exceeds 5 MB." });
+    if (error?.status === 413) return res.status(413).json({ message: `This image exceeds ${maxMiB} MiB.` });
     if (error?.status === 415) return res.status(415).json({ message: "Unsupported upload encoding." });
     if (error) return next(error);
     return next();
@@ -65,7 +66,7 @@ router.put("/", async (req, res, next) => {
     } catch {
       return res.status(415).json({ message: "Choose a readable JPEG, PNG, or WebP image up to 16 megapixels." });
     }
-    if (file.length > maxBytes) return res.status(413).json({ message: "The processed image exceeds 5 MB." });
+    if (file.length > maxBytes) return res.status(413).json({ message: `The processed image exceeds ${maxMiB} MiB.` });
     const id = randomUUID();
     const name = typeof req.query.filename === "string" ? req.query.filename : "image";
     const image = {
@@ -74,7 +75,7 @@ router.put("/", async (req, res, next) => {
       content_type: type, size_bytes: file.length,
     };
     if (!await images.change(req.user.id, req.params.id, image, file)) return res.status(404).json({ message: "Task not found." });
-    void images.cleanDetached();
+    await images.cleanupDetachedAfterWrite();
     return res.json({ image: metadata(image) });
   } catch (error) { next(error); }
 });
@@ -83,7 +84,7 @@ router.delete("/", async (req, res, next) => {
   try {
     if (!storage.enabled()) return res.status(503).json({ message: "Image storage is not configured." });
     if (!await images.change(req.user.id, req.params.id)) return res.status(404).json({ message: "Task not found." });
-    void images.cleanDetached();
+    await images.cleanupDetachedAfterWrite();
     return res.sendStatus(204);
   } catch (error) { next(error); }
 });

@@ -56,11 +56,14 @@ async function change(userId, taskId, image, bytes) {
 }
 
 let cleaning = false;
-async function cleanDetached() {
+async function cleanDetached(limit = 25) {
   if (cleaning || !storage.enabled()) return;
   cleaning = true;
   try {
-    const [rows] = await db.query("SELECT id, storage_key FROM task_images WHERE task_id IS NULL LIMIT 25");
+    const [rows] = await db.query(
+      "SELECT id, storage_key FROM task_images WHERE task_id IS NULL LIMIT ?",
+      [limit]
+    );
     for (const image of rows) {
       try {
         await storage.remove(image.storage_key);
@@ -75,4 +78,11 @@ async function cleanDetached() {
     cleaning = false;
   }
 }
-module.exports = { lookup, change, cleanDetached };
+
+function cleanupDetachedAfterWrite() {
+  // Vercel may suspend the process after the response, so finish a small batch first.
+  if (process.env.VERCEL === "1") return cleanDetached(3);
+  void cleanDetached();
+}
+
+module.exports = { lookup, change, cleanDetached, cleanupDetachedAfterWrite };

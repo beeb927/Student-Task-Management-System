@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { deleteTaskImage, getTaskImage, saveTaskImage, taskImageUrl } from "../services/api";
 
 const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-const maxBytes = 5 * 1024 * 1024;
+const maxMiB = import.meta.env.VITE_IMAGE_MAX_MIB === "4" ? 4 : 5;
+const maxBytes = maxMiB * 1024 * 1024;
 
 export default function AttachmentPreview({ taskId, onFileChange, disabled = false }) {
   const [stored, setStored] = useState(null);
@@ -52,7 +53,7 @@ export default function AttachmentPreview({ taskId, onFileChange, disabled = fal
       return;
     }
     if (!file.size || file.size > maxBytes) {
-      setError(file.size ? "This image exceeds 5 MB. Choose a smaller file." : "This file is empty. Choose another image.");
+      setError(file.size ? `This image exceeds ${maxMiB} MiB. Choose a smaller file.` : "This file is empty. Choose another image.");
       return;
     }
     discard();
@@ -98,7 +99,7 @@ export default function AttachmentPreview({ taskId, onFileChange, disabled = fal
   return (
     <aside className="planner-panel attachment-panel" aria-labelledby="attachment-title">
       <h2 id="attachment-title">Image attachment</h2>
-      <p>Optional · One JPEG, PNG, or WebP image up to 5 MB.</p>
+      <p>Optional · One JPEG, PNG, or WebP image up to {maxMiB} MiB.</p>
       {enabled === null && <p>Loading attachment…</p>}
       {enabled === false && !error && <p>Image storage is disabled.</p>}
       <input ref={input} type="file" accept={allowedTypes.join(",")} hidden onChange={choose} />
