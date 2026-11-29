@@ -29,6 +29,12 @@ The frontend uses React and Vite, with responsive layouts designed in Figma. The
 - Study targets (US-21): Calendar shows credited study time against today's and this week's targets. The target combines credited minutes with the time still planned for that period, so it changes when work moves to another day.
 - Session check-ins (US-22): select a Work block and record Complete, Partially Complete, or Missed. A partial check-in credits the minutes entered. The calendar finds new slots for unfinished work and reports time it cannot fit before the deadline. Past sessions stay available for check-in.
 
+**Sprint 4 (subtask progress and live deployment)**
+- Added a subtask progress bar to the dashboard and task checklist. It shows the completed count and percentage, so completing 3 of 4 subtasks displays 75%.
+- Fixed task and subtask completion sync. Checking the last unchecked subtask completes the task. Unchecking a subtask on a completed task reopens the task and lowers its progress.
+- Marking a task complete now checks all remaining subtasks and brings progress to 100%.
+- Deployed the React frontend and Express API on Vercel Hobby. The live demo uses TiDB Cloud for MySQL-compatible data storage and a private Backblaze B2 bucket for S3-compatible task image storage. Use email and password to try the [live demo](https://project-1a4b6.vercel.app/login).
+
 **Google sign-in and Google Calendar sync**
 - "Continue with Google" on the Login and Register pages (OAuth 2.0 authorization-code flow, handled by the server)
 - Signing in with a Gmail address that already has an account links to that account; otherwise a new account is created
