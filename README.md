@@ -1,5 +1,7 @@
 # Student Task Management System
 
+[Live Demo](https://project-1a4b6.vercel.app/login)
+
 A full-stack student planner built by a three-person team. The app uses React (Vite), Node.js, Express, and MySQL.
 
 The Student Task Management System is a full-stack web app built by a three-person team over four Agile sprints. It gives students one place to organize assignments by course, track deadlines and priorities, log sleep, and monitor progress toward daily and weekly study targets.
@@ -81,7 +83,7 @@ migration before Sprint 3 if your database lacks Google support, and apply
 1. Create a MySQL-compatible TiDB Cloud Starter instance and import `database/schema.sql` into the fresh instance over TLS.
 2. Create a Vercel Hobby project with `server` as the root directory, Express as the preset, and Node.js 24. Generate a fresh `JWT_SECRET`. Set `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD` to the TiDB connection values. Set `DB_NAME=student_task_manager` and `DB_TLS=true`.
 3. For images, create a private Backblaze B2 bucket and a bucket-scoped read/write application key. In the backend project, set `S3_BUCKET`, `S3_ENDPOINT`, and `AWS_REGION` to the bucket name, HTTPS S3 endpoint, and B2 region. Set `AWS_ACCESS_KEY_ID` to the key ID and `AWS_SECRET_ACCESS_KEY` to the application key. Use a bucket lifecycle rule to expire old versions after they are hidden.
-4. Create a second Vercel Hobby project with `client` as the root directory and Node.js 24 selected. Set `API_ORIGIN` to the backend project's public HTTPS origin. The frontend routes forward `/api` to the backend on the same browser origin.
+4. Create a second Vercel Hobby project with `client` as the root directory and Node.js 24 selected. Set the backend project's public HTTPS origin in the API rewrite in `client/vercel.json`. The frontend forwards `/api` to the backend on the same browser origin.
 5. Set the backend's `CLIENT_URL` to the frontend's HTTPS origin and redeploy the backend. Check registration, login, task and subtask completion, and image upload on the frontend URL. Hosted uploads are capped at 4 MiB.
 
 ## Google setup
