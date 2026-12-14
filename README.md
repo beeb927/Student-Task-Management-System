@@ -110,6 +110,30 @@ If the client runs somewhere other than `http://localhost:5000/api`, set `VITE_A
 - From `client`, run `node --test tests/*.test.js` for the scheduler and UI utility tests, and `npm run lint` and `npm run build` to check the frontend.
 - From `server`, run `node --test tests/*.test.js` with the backend and S3 emulator running against a disposable test database. The tests create accounts and records.
 
+### Browser test
+
+The Browser tests workflow runs on pull requests and pushes to `main`. It uses Chromium and a fresh MySQL database to verify that a student can sign in, create a task, complete its subtasks, and still see the task complete after refreshing.
+
+To run it locally, import `database/schema.sql` into a disposable MySQL 8 instance on your own machine. The test creates a new account and task on each run. In MySQL, create a test user with a password of your choice.
+
+```sql
+CREATE USER 'task_e2e'@'localhost' IDENTIFIED BY 'your_e2e_password';
+GRANT SELECT, INSERT, UPDATE, DELETE ON student_task_manager.* TO 'task_e2e'@'localhost';
+```
+
+From the project root in PowerShell, run:
+
+```powershell
+npm ci --prefix server
+npm ci --prefix client
+cd client
+npx playwright install chromium
+$env:E2E_DB_PASSWORD = "your_e2e_password"
+npm run test:e2e
+```
+
+In Bash, use `export E2E_DB_PASSWORD='your_e2e_password'` to set the password. Set `E2E_DB_PORT` if your test database uses a port other than 3306. Playwright starts its own frontend and backend on ports 4173 and 5100. This test requires only email and password authentication and does not use Google or S3.
+
 ## Known limits
 - The study plan updates while Calendar is open. When no eligible slot remains before the deadline, Calendar lists the unscheduled time.
 - Reminders only fire while the app is open in a browser tab (no push when closed).

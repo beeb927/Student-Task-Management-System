@@ -1,0 +1,51 @@
+name: Browser tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  task-completion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: e2e-root-only
+          MYSQL_DATABASE: student_task_manager
+          MYSQL_USER: task_e2e
+          MYSQL_PASSWORD: e2e-local-only
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Import the test schema
+        run: docker exec -i ${{ job.services.mysql.id }} sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot' < database/schema.sql
+      - name: Install application dependencies
+        run: |
+          npm ci --prefix server
+          npm ci --prefix client
+      - name: Install Chromium
+        working-directory: client
+        run: npx playwright install --with-deps chromium
+      - name: Test task completion
+        working-directory: client
+        env:
+          E2E_DB_PORT: ${{ job.services.mysql.ports[3306] }}
+          E2E_DB_PASSWORD: e2e-local-only
+        run: npm run test:e2e
